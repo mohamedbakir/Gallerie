@@ -1,0 +1,63 @@
+{
+  "name": "gallerie-desktop",
+  "version": "0.1.0",
+  "description": "Application desktop pour parcourir une galerie images/videos organisee par dossiers.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node_modules\\electron\\dist\\electron.exe . --disable-gpu --disable-gpu-compositing --use-angle=swiftshader --use-gl=swiftshader --no-sandbox --disable-features=NetworkServiceSandbox,CalculateNativeWinOcclusion",
+    "dev": "node_modules\\electron\\dist\\electron.exe . --disable-gpu --disable-gpu-compositing --use-angle=swiftshader --use-gl=swiftshader --no-sandbox --disable-features=NetworkServiceSandbox,CalculateNativeWinOcclusion",
+    "package": "set LOCALAPPDATA=%CD%\\.local-build-appdata&& set ELECTRON_CACHE=%CD%\\.electron-cache-build&& set ELECTRON_BUILDER_CACHE=%CD%\\.electron-builder-cache&& electron-builder --dir",
+    "dist": "set LOCALAPPDATA=%CD%\\.local-build-appdata&& set ELECTRON_CACHE=%CD%\\.electron-cache-build&& set ELECTRON_BUILDER_CACHE=%CD%\\.electron-builder-cache&& electron-builder"
+  },
+  "keywords": [
+    "gallery",
+    "desktop",
+    "electron",
+    "images",
+    "videos"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "local.gallerie.desktop",
+    "productName": "Gallerie",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon-256.png",
+      "artifactName": "Gallerie-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Gallerie"
+    },
+    "portable": {
+      "artifactName": "Gallerie-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "chokidar": "^5.0.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "lucide": "^1.18.0",
+    "sharp": "^0.35.1"
+  }
+}

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https: gallerie-media: gallerie-thumb: gallerie-video-thumb: data:; media-src 'self' gallerie-media:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+    />
+    <title>Gallerie</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark"><i data-lucide="gallery-vertical-end" aria-hidden="true"></i></div>
+          <div>
+            <h1>Gallerie</h1>
+            <p>Images et videos locales</p>
+          </div>
+        </div>
+
+        <button id="chooseRoot" class="primary-action" type="button">
+          <i data-lucide="folder-open" aria-hidden="true"></i>
+          Choisir le dossier
+        </button>
+
+        <button id="resumeLast" class="resume-action" type="button" hidden>
+          <span><i data-lucide="rotate-ccw" aria-hidden="true"></i> Reprendre</span>
+          <strong id="resumeTitle"></strong>
+        </button>
+
+        <div class="sidebar-actions">
+          <button id="showLibrary" class="sidebar-button is-active" type="button">
+            <i data-lucide="layout-grid" aria-hidden="true"></i>
+            Bibliotheque
+          </button>
+          <button id="showRecent" class="sidebar-button" type="button">
+            <i data-lucide="clock-3" aria-hidden="true"></i>
+            Recemment vus
+          </button>
+          <button id="refreshLibrary" class="sidebar-button" type="button" disabled>
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            Rafraichir
+          </button>
+          <button id="openSettings" class="sidebar-button" type="button">
+            <i data-lucide="settings" aria-hidden="true"></i>
+            Parametres
+          </button>
+        </div>
+
+        <div class="path-panel">
+          <span><i data-lucide="hard-drive" aria-hidden="true"></i> Dossier actif</span>
+          <strong id="rootPath">Aucun dossier choisi</strong>
+        </div>
+
+        <div class="stats">
+          <div>
+            <i data-lucide="users" aria-hidden="true"></i>
+            <strong id="peopleCount">0</strong>
+            <span>personnes</span>
+          </div>
+          <div>
+            <i data-lucide="image" aria-hidden="true"></i>
+            <strong id="imageCount">0</strong>
+            <span>images</span>
+          </div>
+          <div>
+            <i data-lucide="video" aria-hidden="true"></i>
+            <strong id="videoCount">0</strong>
+            <span>videos</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="toolbar">
+          <div id="searchWrap" class="search-wrap">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="searchInput" type="search" placeholder="Rechercher un acteur ou une actrice" />
+          </div>
+          <div id="mediaTabs" class="view-tabs" role="tablist" aria-label="Medias" hidden>
+            <button class="tab is-active" type="button" data-view="images">
+              <i data-lucide="image" aria-hidden="true"></i>
+              Images
+            </button>
+            <button class="tab" type="button" data-view="videos">
+              <i data-lucide="video" aria-hidden="true"></i>
+              Videos
+            </button>
+          </div>
+          <label id="sortWrap" class="sort-wrap" hidden>
+            <span><i data-lucide="arrow-up-down" aria-hidden="true"></i> Trier</span>
+            <select id="sortSelect"></select>
+          </label>
+          <label id="tagFilterWrap" class="sort-wrap" hidden>
+            <span><i data-lucide="tags" aria-hidden="true"></i> Tag</span>
+            <select id="tagFilter">
+              <option value="">Tous</option>
+              <option value="top">Top</option>
+              <option value="review">A revoir</option>
+              <option value="archive">Archive</option>
+            </select>
+          </label>
+          <button id="favoritesOnly" class="filter-button" type="button" hidden>
+            <i data-lucide="star" aria-hidden="true"></i>
+            Favoris
+          </button>
+          <button id="duplicatesOnly" class="filter-button" type="button" hidden>
+            <i data-lucide="copy" aria-hidden="true"></i>
+            Doublons
+          </button>
+          <button id="cycleDensity" class="filter-button" type="button" hidden>
+            <i data-lucide="rows-3" aria-hidden="true"></i>
+            Vue moyenne
+          </button>
+          <button id="openRandom" class="filter-button" type="button" hidden>
+            <i data-lucide="shuffle" aria-hidden="true"></i>
+            Aleatoire
+          </button>
+          <button id="createPerson" class="filter-button" type="button" hidden>
+            <i data-lucide="user-plus" aria-hidden="true"></i>
+            Nouvelle personne
+          </button>
+        </header>
+
+        <section id="emptyState" class="empty-state">
+          <h2>Choisis le dossier monte par VeraCrypt</h2>
+          <p>L'application affichera ensuite chaque dossier acteur/actrice, avec ses images et videos.</p>
+        </section>
+
+        <section id="peopleView" class="people-grid" hidden></section>
+        <nav id="peoplePagination" class="pagination-bar" aria-label="Pagination acteurs" hidden></nav>
+
+        <section id="recentHeader" class="detail-header" hidden>
+          <div>
+            <span>Historique</span>
+            <h2>Recemment vus</h2>
+          </div>
+        </section>
+
+        <section id="recentView" class="media-grid" hidden></section>
+        <nav id="recentPagination" class="pagination-bar" aria-label="Pagination recents" hidden></nav>
+
+        <section id="detailHeader" class="detail-header" hidden>
+          <button id="backToPeople" class="back-button" type="button">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            Retour
+          </button>
+          <div>
+            <span>Acteur / Actrice</span>
+            <h2 id="detailTitle"></h2>
+          </div>
+          <button id="importMedia" class="favorite-button" type="button">
+            <i data-lucide="file-plus-2" aria-hidden="true"></i>
+            Importer
+          </button>
+          <button id="downloadUrl" class="favorite-button" type="button">
+            <i data-lucide="download" aria-hidden="true"></i>
+            URL
+          </button>
+          <button id="favoritePerson" class="favorite-button" type="button" aria-label="Favori acteur">
+            <i data-lucide="star" aria-hidden="true"></i>
+            Ajouter favori
+          </button>
+        </section>
+
+        <section id="mediaView" class="media-grid" hidden></section>
+        <nav id="mediaPagination" class="pagination-bar" aria-label="Pagination medias" hidden></nav>
+      </main>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    <dialog id="viewerDialog" class="viewer-dialog">
+      <button id="closeViewer" class="icon-button close-button" type="button" aria-label="Fermer">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+      <button id="previousMedia" class="viewer-nav previous-nav" type="button" aria-label="Precedent">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+      </button>
+      <button id="nextMedia" class="viewer-nav next-nav" type="button" aria-label="Suivant">
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+      <div id="viewerBody" class="viewer-body"></div>
+      <footer class="viewer-footer">
+        <div>
+          <strong id="viewerTitle"></strong>
+          <span id="viewerSubtitle"></span>
+          <span id="viewerMeta"></span>
+          <span id="viewerCounter"></span>
+          <span id="viewerTags"></span>
+        </div>
+        <div class="viewer-actions">
+          <button id="toggleSlideshow" class="ghost-action" type="button" hidden>
+            <i data-lucide="presentation" aria-hidden="true"></i>
+            Diaporama
+          </button>
+          <button id="favoriteMedia" class="favorite-button" type="button" aria-label="Favori media">
+            <i data-lucide="star" aria-hidden="true"></i>
+            Ajouter favori
+          </button>
+          <button id="showInFolder" class="secondary-action" type="button">
+            <i data-lucide="folder-search" aria-hidden="true"></i>
+            Afficher dans le dossier
+          </button>
+          <div class="viewer-action-menu">
+            <button id="toggleActionMenu" class="ghost-action" type="button" aria-expanded="false" aria-controls="viewerActionPanel">
+              <i data-lucide="ellipsis" aria-hidden="true"></i>
+              Actions
+            </button>
+            <div id="viewerActionPanel" class="viewer-action-panel" hidden>
+              <section>
+                <span>Marquer</span>
+                <div class="tag-actions" aria-label="Tags media">
+                  <button class="tag-action" type="button" data-tag="top">Top</button>
+                  <button class="tag-action" type="button" data-tag="review">A revoir</button>
+                  <button class="tag-action" type="button" data-tag="archive">Archive</button>
+                </div>
+              </section>
+              <section>
+                <span>Modifier</span>
+                <button id="rotateMediaLeft" class="menu-action" type="button">
+                  <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                  Pivoter a gauche
+                </button>
+                <button id="rotateMediaRight" class="menu-action" type="button">
+                  <i data-lucide="rotate-cw" aria-hidden="true"></i>
+                  Pivoter a droite
+                </button>
+              </section>
+              <section>
+                <span>Fichier</span>
+                <button id="openLogFile" class="menu-action" type="button">
+                  <i data-lucide="file-warning" aria-hidden="true"></i>
+                  Ouvrir le log
+                </button>
+                <button id="deleteMedia" class="menu-action is-danger" type="button">
+                  <i data-lucide="trash-2" aria-hidden="true"></i>
+                  Supprimer
+                </button>
+              </section>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </dialog>
+
+    <dialog id="personDialog" class="settings-dialog">
+      <form id="personForm" method="dialog">
+        <header class="settings-header">
+          <div>
+            <span>Bibliotheque</span>
+            <h2>Nouvelle personne</h2>
+          </div>
+          <button class="icon-button close-button" type="button" id="cancelPerson" aria-label="Fermer">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <label class="settings-field import-name-field">
+            <span>Nom du dossier</span>
+            <input id="personName" type="text" autocomplete="off" required />
+          </label>
+          <p class="import-hint">Cree un dossier avec images et videos.</p>
+          <div class="dialog-actions">
+            <button id="confirmPerson" class="primary-action" type="submit">
+              <i data-lucide="folder-plus" aria-hidden="true"></i>
+              Creer
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="selectionDialog" class="settings-dialog selection-dialog">
+      <form id="selectionForm" method="dialog">
+        <header class="settings-header">
+          <div>
+            <span>Selection</span>
+            <h2 id="selectionTitle">Choisir les medias</h2>
+          </div>
+          <button class="icon-button close-button" type="button" id="cancelSelection" aria-label="Fermer">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <p id="selectionHint" class="import-hint"></p>
+          <div class="selection-actions">
+            <button id="selectAllGalleryItems" class="secondary-action inline-action" type="button">Tout selectionner</button>
+            <button id="clearGallerySelection" class="secondary-action inline-action" type="button">Tout retirer</button>
+          </div>
+          <div id="selectionGrid" class="selection-grid"></div>
+          <div class="dialog-actions">
+            <button id="cancelSelectionDownload" class="secondary-action danger-action" type="button" hidden>
+              <i data-lucide="circle-x" aria-hidden="true"></i>
+              Annuler
+            </button>
+            <button id="confirmSelection" class="primary-action" type="submit">
+              <i data-lucide="download" aria-hidden="true"></i>
+              Telecharger la selection
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="downloadDialog" class="settings-dialog">
+      <form id="downloadForm" method="dialog">
+        <header class="settings-header">
+          <div>
+            <span>yt-dlp</span>
+            <h2>Telecharger depuis URL</h2>
+          </div>
+          <button class="icon-button close-button" type="button" id="cancelDownload" aria-label="Fermer">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <label class="settings-field import-name-field">
+            <span>URL</span>
+            <input id="downloadUrlInput" type="url" autocomplete="off" required placeholder="https://..." />
+          </label>
+          <label class="settings-field">
+            <span>Type</span>
+            <select id="downloadMediaType">
+              <option value="videos">Video</option>
+              <option value="images">Image</option>
+            </select>
+          </label>
+          <label class="settings-field import-name-field">
+            <span>Nom du fichier</span>
+            <input id="downloadFileName" type="text" autocomplete="off" placeholder="Optionnel" />
+          </label>
+          <div class="import-summary">
+            <span>Executable</span>
+            <strong id="downloadToolPathLabel">yt-dlp depuis le PATH</strong>
+            <button id="chooseYtDlp" class="secondary-action inline-action" type="button">
+              <i data-lucide="folder-open" aria-hidden="true"></i>
+              Choisir yt-dlp.exe
+            </button>
+            <button id="chooseGalleryDl" class="secondary-action inline-action" type="button" hidden>
+              <i data-lucide="folder-open" aria-hidden="true"></i>
+              Choisir gallery-dl.exe
+            </button>
+          </div>
+          <div class="import-summary">
+            <span>Cookies</span>
+            <label class="compact-select">
+              <select id="cookiesMode">
+                <option value="none">Aucun</option>
+                <option value="file">cookies.txt</option>
+                <option value="firefox">Firefox</option>
+              </select>
+            </label>
+            <strong id="cookiesPathLabel">Aucun fichier cookies</strong>
+            <button id="chooseCookies" class="secondary-action inline-action" type="button">
+              <i data-lucide="cookie" aria-hidden="true"></i>
+              Choisir cookies.txt
+            </button>
+          </div>
+          <div id="downloadProgress" class="download-progress" hidden>
+            <div><span id="downloadProgressBar"></span></div>
+            <strong id="downloadProgressText">Pret</strong>
+          </div>
+          <details id="downloadLogWrap" class="download-log-wrap" hidden>
+            <summary>Logs telechargement</summary>
+            <pre id="downloadLog"></pre>
+          </details>
+          <p id="downloadHint" class="import-hint"></p>
+          <div class="dialog-actions">
+            <button id="cancelActiveDownload" class="secondary-action danger-action" type="button" hidden>
+              <i data-lucide="circle-x" aria-hidden="true"></i>
+              Annuler
+            </button>
+            <button id="confirmDownload" class="primary-action" type="submit">
+              <i data-lucide="download" aria-hidden="true"></i>
+              Telecharger
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="importDialog" class="settings-dialog">
+      <form id="importForm" method="dialog">
+        <header class="settings-header">
+          <div>
+            <span>Import</span>
+            <h2>Ajouter un media</h2>
+          </div>
+          <button class="icon-button close-button" type="button" id="cancelImport" aria-label="Fermer">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <div class="import-summary">
+            <span id="importType"></span>
+            <strong id="importSourceName"></strong>
+          </div>
+          <label class="settings-field import-name-field">
+            <span>Nom du fichier</span>
+            <input id="importFileName" type="text" autocomplete="off" required />
+          </label>
+          <p id="importHint" class="import-hint"></p>
+          <div class="dialog-actions">
+            <button id="confirmImport" class="primary-action" type="submit">
+              <i data-lucide="copy-plus" aria-hidden="true"></i>
+              Importer
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" class="settings-dialog">
+      <form method="dialog">
+        <header class="settings-header">
+          <div>
+            <span>Preferences</span>
+            <h2>Parametres</h2>
+          </div>
+          <button class="icon-button close-button" type="submit" aria-label="Fermer">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <label class="settings-field">
+            <span>Taille des vignettes</span>
+            <select id="thumbnailSize">
+              <option value="small">Petite</option>
+              <option value="medium">Moyenne</option>
+              <option value="large">Grande</option>
+            </select>
+          </label>
+
+          <label class="settings-field">
+            <span>Elements par page</span>
+            <select id="pageSize">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+
+          <label class="switch-field">
+            <input id="autoplayVideos" type="checkbox" />
+            <span>Lecture automatique des videos</span>
+          </label>
+
+          <label class="switch-field">
+            <input id="openLastOnStart" type="checkbox" />
+            <span>Rouvrir le dernier media au demarrage</span>
+          </label>
+
+          <label class="settings-field">
+            <span>Duree du diaporama</span>
+            <select id="slideshowDelay">
+              <option value="3000">3 secondes</option>
+              <option value="5000">5 secondes</option>
+              <option value="8000">8 secondes</option>
+              <option value="10000">10 secondes</option>
+            </select>
+          </label>
+
+          <div class="settings-cache">
+            <div>
+              <span>Cache miniatures</span>
+              <strong id="thumbnailCacheSize">Calcul...</strong>
+            </div>
+            <button id="clearThumbnailCache" class="secondary-action inline-action" type="button">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              Vider
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./vendor/lucide.min.js"></script>
+    <script src="./renderer.js"></script>
+  </body>
+</html>

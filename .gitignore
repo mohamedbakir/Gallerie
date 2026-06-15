@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Electron and build caches
+.electron-cache*/
+.electron-builder-cache/
+.local-app-data/
+.local-build-appdata/
+.npm-cache/
+
+# Build outputs
+release/
+release-latest/
+dist/
+out/
+
+# Logs and runtime state
+*.log
+logs/
+
+# OS/editor files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
